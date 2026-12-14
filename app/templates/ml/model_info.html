@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}ML Model Comparison | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">ML Model Comparison & Selection</h3>
+  {% if current_user.role == 'admin' %}
+  <form method="POST" action="{{ url_for('ml.retrain_model') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-primary btn-sm">Retrain & Select Best Model</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if metadata %}
+<div class="alert alert-info">
+  <strong>Active Selected Model:</strong> {{ metadata.selected_model }} |
+  <strong>Features (Pre-Exam Only):</strong> {{ metadata.features|join(', ') }} |
+  <strong>Train/Test Split:</strong> {{ metadata.training_samples }} / {{ metadata.testing_samples }}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Evaluation Metrics (MAE, RMSE, R²)</div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Model</th>
+              <th>MAE</th>
+              <th>RMSE</th>
+              <th>R² Score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in metadata.comparison %}
+            <tr class="{% if m.model_name == metadata.selected_model %}table-success fw-bold{% endif %}">
+              <td>{{ m.model_name }}</td>
+              <td>{{ m.mae }}</td>
+              <td>{{ m.rmse }}</td>
+              <td>{{ m.r2 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Error Comparison (MAE & RMSE)</div>
+      <div class="card-body">
+        <canvas id="modelMetricsChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="alert alert-warning">
+  No trained model metadata found. Run <code>python -m ml_engine.train_model</code> or click Retrain (Admin).
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if metadata %}
+<script>
+const comps = {{ metadata.comparison|tojson }};
+new Chart(document.getElementById('modelMetricsChart'), {
+  type: 'bar',
+  data: {
+    labels: comps.map(c => c.model_name),
+    datasets: [
+      { label: 'MAE', data: comps.map(c => c.mae), backgroundColor: '#0d6efd' },
+      { label: 'RMSE', data: comps.map(c => c.rmse), backgroundColor: '#fd7e14' }
+    ]
+  },
+  options: { scales: { y: { beginAtZero: true } } }
+});
+</script>
+{% endif %}
+{% endblock %}

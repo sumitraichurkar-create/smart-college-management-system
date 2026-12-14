@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Attendance Reports | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Attendance Reports</h3>
+  <form method="GET" class="d-flex gap-2">
+    <select name="course_id" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Courses</option>
+      {% for c in courses %}
+        <option value="{{ c.id }}" {% if c.id == selected_course_id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white fw-bold">Student-Wise Attendance Summary</div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Roll No</th>
+          <th>Student</th>
+          <th>Total Classes</th>
+          <th>Present</th>
+          <th>Late (0.5x)</th>
+          <th>Absent</th>
+          <th>Percentage</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in student_summaries %}
+        <tr>
+          <td class="fw-semibold">{{ row.student.roll_number }}</td>
+          <td>{{ row.student.user.full_name }}</td>
+          <td>{{ row.total }}</td>
+          <td class="text-success fw-semibold">{{ row.present }}</td>
+          <td class="text-warning fw-semibold">{{ row.late }}</td>
+          <td class="text-danger fw-semibold">{{ row.absent }}</td>
+          <td>
+            <span class="badge {% if row.percentage >= 75 %}bg-success{% elif row.percentage >= 60 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+              {{ row.percentage }}%
+            </span>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No attendance data available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if course_summaries %}
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-bold">Course-Wise Attendance Summary</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Course Code</th>
+          <th>Course Name</th>
+          <th>Total Attendance Records</th>
+          <th>Average Attendance</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cs in course_summaries %}
+        <tr>
+          <td class="fw-semibold">{{ cs.course.code }}</td>
+          <td>{{ cs.course.name }}</td>
+          <td>{{ cs.total_entries }}</td>
+          <td><span class="badge bg-primary">{{ cs.avg_percentage }}%</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

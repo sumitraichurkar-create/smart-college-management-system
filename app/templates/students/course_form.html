@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">{{ title }}</div>
+      <div class="card-body">
+        <form method="POST" novalidate>
+          {{ form.hidden_tag() }}
+          <div class="row g-3">
+            <div class="col-md-4">
+              {{ form.code.label(class="form-label") }}
+              {{ form.code(class="form-control", placeholder="e.g., CS301") }}
+              {% for err in form.code.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-8">
+              {{ form.name.label(class="form-label") }}
+              {{ form.name(class="form-control") }}
+              {% for err in form.name.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              {{ form.department.label(class="form-label") }}
+              {{ form.department(class="form-control") }}
+              {% for err in form.department.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3">
+              {{ form.semester.label(class="form-label") }}
+              {{ form.semester(class="form-control", type="number", min=1, max=12) }}
+            </div>
+            <div class="col-md-3">
+              {{ form.credits.label(class="form-label") }}
+              {{ form.credits(class="form-control", type="number", min=1, max=10) }}
+            </div>
+            <div class="col-md-12">
+              {{ form.faculty_id.label(class="form-label") }}
+              {{ form.faculty_id(class="form-select") }}
+            </div>
+            <div class="col-md-12">
+              {{ form.description.label(class="form-label") }}
+              {{ form.description(class="form-control", rows=3) }}
+            </div>
+          </div>
+          <div class="mt-4 d-flex justify-content-between">
+            <a href="{{ url_for('students.list_courses') }}" class="btn btn-outline-secondary">Cancel</a>
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

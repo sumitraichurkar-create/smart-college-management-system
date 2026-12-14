@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Faculty Dashboard | Smart College MS{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">Faculty Academic & Review Dashboard</h3>
+
+<div class="alert alert-warning border-start border-4 border-warning">
+  <strong>Decision-Support Notice:</strong> {{ ai_disclaimer }}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white fw-bold">Assigned Courses</div>
+      <div class="list-group list-group-flush">
+        {% for c in courses %}
+        <div class="list-group-item d-flex justify-content-between align-items-center">
+          <div>
+            <strong>{{ c.code }}</strong> - {{ c.name }}
+            <div class="small text-muted">{{ c.department }} (Sem {{ c.semester }})</div>
+          </div>
+          <a href="{{ url_for('reports.course_report', course_id=c.id) }}" class="btn btn-sm btn-outline-primary">Report</a>
+        </div>
+        {% else %}
+        <div class="list-group-item text-muted">No courses assigned yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-header bg-white fw-bold">Average Internal Marks by Course</div>
+      <div class="card-body">
+        <canvas id="facultyCourseChart" height="140"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-bold">Students Flagged for Manual Faculty Review</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Attendance</th>
+          <th>Predicted Score</th>
+          <th>Risk</th>
+          <th>Manual Review Decision & Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in flagged_predictions %}
+        {% set rev = review_map.get(p.id) %}
+        <tr>
+          <td>{{ p.student.roll_number }}<br><small class="text-muted">{{ p.student.user.full_name }}</small></td>
+          <td>{{ p.course.code }}</td>
+          <td>{{ p.attendance_percentage }}%</td>
+          <td class="fw-bold">{{ p.predicted_score }}</td>
+          <td>
+            <span class="badge {% if p.risk_level == 'High' %}bg-danger{% elif p.risk_level == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+              {{ p.risk_level }}
+            </span>
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('dashboard.submit_review', prediction_id=p.id) }}" class="d-flex gap-2">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <select name="review_status" class="form-select form-select-sm" style="max-width: 190px;">
+                {% for st in ['Pending', 'Reviewed - No Action', 'Counseling Scheduled', 'Support Assigned'] %}
+                  <option value="{{ st }}" {% if rev and rev.review_status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="faculty_notes" value="{{ rev.faculty_notes if rev and rev.faculty_notes else '' }}" class="form-control form-control-sm" placeholder="Faculty observation">
+              <button type="submit" class="btn btn-sm btn-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No students are currently flagged for review.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const fLabels = {{ course_labels|tojson }};
+if (fLabels.length > 0) {
+  new Chart(document.getElementById('facultyCourseChart'), {
+    type: 'bar',
+    data: {
+      labels: fLabels,
+      datasets: [{ label: 'Avg Internal Marks', data: {{ course_avg_scores|tojson }}, backgroundColor: '#198754' }]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,32 @@
+{
+  "selected_model": "Linear Regression",
+  "features": [
+    "previous_exam_marks",
+    "internal_marks",
+    "assignment_score",
+    "attendance_percentage"
+  ],
+  "training_samples": 1200,
+  "testing_samples": 300,
+  "trained_at": "2026-12-10T13:57:26.886392+00:00",
+  "comparison": [
+    {
+      "model_name": "Linear Regression",
+      "mae": 3.585,
+      "rmse": 4.4667,
+      "r2": 0.8902
+    },
+    {
+      "model_name": "Random Forest Regressor",
+      "mae": 3.6653,
+      "rmse": 4.5466,
+      "r2": 0.8862
+    },
+    {
+      "model_name": "Gradient Boosting Regressor",
+      "mae": 3.7947,
+      "rmse": 4.6039,
+      "r2": 0.8833
+    }
+  ]
+}

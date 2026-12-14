@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Students | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Student Directory</h3>
+  {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('students.add_student') }}" class="btn btn-primary">+ Add Student</a>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-body">
+    <form method="GET" class="row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label small text-muted">Search</label>
+        <input type="text" name="search" value="{{ search }}" class="form-control" placeholder="Name, roll number, or email">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label small text-muted">Department</label>
+        <select name="department" class="form-select">
+          <option value="">All Departments</option>
+          {% for dept in departments %}
+            <option value="{{ dept }}" {% if dept == selected_department %}selected{% endif %}>{{ dept }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <label class="form-label small text-muted">Semester</label>
+        <input type="number" name="semester" min="1" max="12" value="{{ selected_semester }}" class="form-control" placeholder="Any">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button type="submit" class="btn btn-outline-primary">Filter</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Roll No</th>
+          <th>Full Name</th>
+          <th>Email</th>
+          <th>Department</th>
+          <th>Semester</th>
+          <th>Attendance</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in students %}
+        <tr>
+          <td class="fw-semibold">{{ s.roll_number }}</td>
+          <td>{{ s.user.full_name }}</td>
+          <td>{{ s.user.email }}</td>
+          <td>{{ s.department }}</td>
+          <td>Sem {{ s.semester }}</td>
+          <td>
+            {% set att = s.calculate_attendance_percentage() %}
+            <span class="badge {% if att >= 75 %}bg-success{% elif att >= 60 %}bg-warning text-dark{% else %}bg-danger{% endif %}">
+              {{ att }}%
+            </span>
+          </td>
+          <td class="text-end">
+            <a href="{{ url_for('students.view_student', student_id=s.id) }}" class="btn btn-sm btn-outline-secondary">View</a>
+            <a href="{{ url_for('reports.student_report', student_id=s.id) }}" class="btn btn-sm btn-outline-info">Report</a>
+            {% if current_user.role == 'admin' %}
+              <a href="{{ url_for('students.edit_student', student_id=s.id) }}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <form method="POST" action="{{ url_for('students.delete_student', student_id=s.id) }}" class="d-inline" onsubmit="return confirm('Delete this student and all related records?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No students found matching your criteria.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

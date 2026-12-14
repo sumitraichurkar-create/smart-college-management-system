@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Risk Thresholds | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Configure Risk Classification Thresholds</div>
+      <div class="card-body">
+        <p class="text-muted small">
+          Scores below <strong>High Risk Below</strong> are classified as High Risk.
+          Scores between High and <strong>Medium Risk Below</strong> are Medium Risk.
+          Scores at or above Medium Risk Below are Low Risk.
+        </p>
+        <form method="POST">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">High Risk Below (Predicted Score &lt; X)</label>
+            <input type="number" step="0.5" min="0" max="99" name="high_risk_below" value="{{ threshold.high_risk_below }}" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Medium Risk Below (Predicted Score &lt; Y)</label>
+            <input type="number" step="0.5" min="1" max="100" name="medium_risk_below" value="{{ threshold.medium_risk_below }}" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Minimum Attendance Warning (%)</label>
+            <input type="number" step="0.5" min="0" max="100" name="min_attendance_warning" value="{{ threshold.min_attendance_warning }}" class="form-control" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Thresholds</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

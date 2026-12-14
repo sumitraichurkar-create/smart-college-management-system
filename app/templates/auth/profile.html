@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}My Profile | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-md-5">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Account Details</div>
+      <div class="card-body">
+        <p class="mb-2"><strong>Full Name:</strong> {{ current_user.full_name }}</p>
+        <p class="mb-2"><strong>Username:</strong> {{ current_user.username }}</p>
+        <p class="mb-2"><strong>Email:</strong> {{ current_user.email }}</p>
+        <p class="mb-2"><strong>Role:</strong> <span class="badge bg-primary text-uppercase">{{ current_user.role }}</span></p>
+        {% if current_user.student_profile %}
+          <hr>
+          <p class="mb-2"><strong>Roll Number:</strong> {{ current_user.student_profile.roll_number }}</p>
+          <p class="mb-2"><strong>Department:</strong> {{ current_user.student_profile.department }}</p>
+          <p class="mb-0"><strong>Semester:</strong> {{ current_user.student_profile.semester }}</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Change Password</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('auth.profile') }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.current_password.label(class="form-label") }}
+            {{ form.current_password(class="form-control") }}
+            {% for err in form.current_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.new_password.label(class="form-label") }}
+            {{ form.new_password(class="form-control") }}
+            {% for err in form.new_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          <div class="mb-3">
+            {{ form.confirm_password.label(class="form-label") }}
+            {{ form.confirm_password(class="form-control") }}
+            {% for err in form.confirm_password.errors %}<div class="text-danger small">{{ err }}</div>{% endfor %}
+          </div>
+          {{ form.submit(class="btn btn-primary") }}
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

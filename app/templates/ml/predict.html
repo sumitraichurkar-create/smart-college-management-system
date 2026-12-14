@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block title %}AI Performance Prediction | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">AI Student Performance Prediction</h3>
+  <form method="POST" action="{{ url_for('ml.batch_predict') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-outline-primary btn-sm">Run Batch Prediction for All Enrolled Students</button>
+  </form>
+</div>
+
+<div class="alert alert-warning border-start border-4 border-warning">
+  <strong>Important Decision-Support Disclaimer:</strong> {{ ai_disclaimer }}
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Run Prediction (Pre-Exam Features Only)</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('ml.predict') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Student</label>
+            <select name="student_id" class="form-select" required>
+              {% for s in students %}
+                <option value="{{ s.id }}">{{ s.roll_number }} - {{ s.user.full_name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Course</label>
+            <select name="course_id" class="form-select" required>
+              {% for c in courses %}
+                <option value="{{ c.id }}">{{ c.code }} - {{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Input Source</label>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="input_mode" id="modeRecorded" value="recorded" checked onchange="toggleManualInputs(false)">
+              <label class="form-check-label" for="modeRecorded">Use Recorded Assessment Marks & Attendance</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="input_mode" id="modeManual" value="manual" onchange="toggleManualInputs(true)">
+              <label class="form-check-label" for="modeManual">Enter Pre-Exam Values Manually (What-If Simulation)</label>
+            </div>
+          </div>
+
+          <div id="manualInputs" style="display: none;">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label small">Previous Exam Marks</label>
+                <input type="number" step="0.1" min="0" max="100" name="previous_exam_marks" value="65" class="form-control">
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Internal Marks</label>
+                <input type="number" step="0.1" min="0" max="100" name="internal_marks" value="68" class="form-control">
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Assignment Score</label>
+                <input type="number" step="0.1" min="0" max="100" name="assignment_score" value="72" class="form-control">
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Attendance %</label>
+                <input type="number" step="0.1" min="0" max="100" name="attendance_percentage" value="80" class="form-control">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100">Predict Examination Score</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    {% if prediction %}
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Prediction Result</div>
+      <div class="card-body">
+        <h5>{{ prediction.student.user.full_name }} ({{ prediction.student.roll_number }})</h5>
+        <p class="text-muted">{{ prediction.course.code }} - {{ prediction.course.name }}</p>
+        <div class="d-flex align-items-center gap-3 my-3">
+          <div>
+            <small class="text-muted d-block">Predicted Exam Score</small>
+            <span class="display-5 fw-bold">{{ prediction.predicted_score }}</span><span class="text-muted"> / 100</span>
+          </div>
+          <div>
+            <small class="text-muted d-block">Risk Indicator</small>
+            <span class="badge fs-6 {% if prediction.risk_level == 'High' %}bg-danger{% elif prediction.risk_level == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+              {{ prediction.risk_level }} Risk
+            </span>
+          </div>
+        </div>
+        <p class="small mb-2"><strong>Model Used:</strong> {{ prediction.model_name }}</p>
+        <p class="small mb-3">
+          <strong>Pre-Exam Features Used:</strong>
+          Prev Exam={{ prediction.previous_exam_marks }},
+          Internal={{ prediction.internal_marks }},
+          Assignment={{ prediction.assignment_score }},
+          Attendance={{ prediction.attendance_percentage }}%
+        </p>
+        <div class="alert alert-light border small mb-0">
+          <strong>Disclaimer:</strong> {{ ai_disclaimer }}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="card shadow-sm border-0 h-100 d-flex justify-content-center align-items-center p-4 text-center text-muted">
+      <div>
+        <h5>No Prediction Generated Yet</h5>
+        <p class="mb-0">Select a student and course on the left to compute a pre-examination advisory prediction.</p>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleManualInputs(show) {
+  document.getElementById('manualInputs').style.display = show ? 'block' : 'none';
+}
+</script>
+{% endblock %}

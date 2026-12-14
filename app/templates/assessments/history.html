@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Assessment History | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Assessment History</h3>
+  <form method="GET" class="d-flex gap-2">
+    <select name="course_id" class="form-select form-select-sm" onchange="this.form.submit()">
+      <option value="">All Courses</option>
+      {% for c in courses %}
+        <option value="{{ c.id }}" {% if c.id == selected_course_id %}selected{% endif %}>{{ c.code }} - {{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </form>
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-striped align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Roll No</th>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Term</th>
+          <th>Previous Exam</th>
+          <th>Internal Marks</th>
+          <th>Assignment</th>
+          <th>Final Exam</th>
+          <th>Recorded On</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in assessments %}
+        <tr>
+          <td class="fw-semibold">{{ a.student.roll_number }}</td>
+          <td>{{ a.student.user.full_name }}</td>
+          <td>{{ a.course.code }} - {{ a.course.name }}</td>
+          <td>{{ a.academic_term }}</td>
+          <td>{{ a.previous_exam_marks }}</td>
+          <td>{{ a.internal_marks }}</td>
+          <td>{{ a.assignment_score }}</td>
+          <td>{{ a.final_exam_marks if a.final_exam_marks is not none else '-' }}</td>
+          <td>{{ a.updated_at.strftime('%Y-%m-%d %H:%M') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">No assessment history available.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

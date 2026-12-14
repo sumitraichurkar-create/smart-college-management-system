@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Student Report - {{ student.roll_number }} | Smart College MS{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">Academic Report: {{ student.user.full_name }}</h3>
+    <span class="text-muted">{{ student.roll_number }} | {{ student.department }} | Semester {{ student.semester }}</span>
+  </div>
+  <div class="btn-group">
+    <a href="{{ url_for('reports.export_student_pdf', student_id=student.id) }}" class="btn btn-danger btn-sm">Export PDF</a>
+    <a href="{{ url_for('reports.export_student_csv', student_id=student.id) }}" class="btn btn-success btn-sm">Export CSV</a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Course Attendance Chart (%)</div>
+      <div class="card-body">
+        <canvas id="studentAttendanceChart" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm border-0">
+      <div class="card-header bg-white fw-bold">Internal & Assignment Performance</div>
+      <div class="card-body">
+        <canvas id="studentPerformanceChart" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+  <div class="card-header bg-white fw-bold">Course-Wise Breakdown</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Course</th>
+          <th>Attendance %</th>
+          <th>Previous Exam</th>
+          <th>Internal Marks</th>
+          <th>Assignment</th>
+          <th>Final Exam</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in course_rows %}
+        <tr>
+          <td class="fw-semibold">{{ row.course.code }} - {{ row.course.name }}</td>
+          <td>{{ row.attendance_pct }}%</td>
+          <td>{{ row.assessment.previous_exam_marks if row.assessment else 'N/A' }}</td>
+          <td>{{ row.assessment.internal_marks if row.assessment else 'N/A' }}</td>
+          <td>{{ row.assessment.assignment_score if row.assessment else 'N/A' }}</td>
+          <td>{{ row.assessment.final_exam_marks if (row.assessment and row.assessment.final_exam_marks is not none) else 'Pending' }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No enrolled courses.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if predictions %}
+<div class="alert alert-warning border-start border-4 border-warning">
+  <strong>AI Decision-Support Disclaimer:</strong> {{ ai_disclaimer }}
+</div>
+<div class="card shadow-sm border-0">
+  <div class="card-header bg-white fw-bold">AI Performance Predictions History</div>
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Course</th>
+          <th>Predicted Score</th>
+          <th>Risk Indicator</th>
+          <th>Model Used</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.course.code }}</td>
+          <td class="fw-bold">{{ p.predicted_score }}</td>
+          <td>
+            <span class="badge {% if p.risk_level == 'High' %}bg-danger{% elif p.risk_level == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+              {{ p.risk_level }} Risk
+            </span>
+          </td>
+          <td>{{ p.model_name }}</td>
+          <td>{{ p.created_at.strftime('%Y-%m-%d') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+const labels = {{ chart_labels|tojson }};
+const attData = {{ chart_attendance|tojson }};
+const internalData = {{ chart_internal|tojson }};
+const assignmentData = {{ chart_assignment|tojson }};
+
+if (labels.length > 0) {
+  new Chart(document.getElementById('studentAttendanceChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{ label: 'Attendance %', data: attData, backgroundColor: '#0d6efd' }]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+
+  new Chart(document.getElementById('studentPerformanceChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [
+        { label: 'Internal Marks', data: internalData, backgroundColor: '#198754' },
+        { label: 'Assignment Score', data: assignmentData, backgroundColor: '#6f42c1' }
+      ]
+    },
+    options: { scales: { y: { beginAtZero: true, max: 100 } } }
+  });
+}
+</script>
+{% endblock %}

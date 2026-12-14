@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Prediction History | Smart College MS{% endblock %}
+
+{% block content %}
+<h3 class="mb-3">AI Prediction History</h3>
+
+<div class="alert alert-warning border-start border-4 border-warning">
+  <strong>Decision-Support Notice:</strong> {{ ai_disclaimer }}
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Date</th>
+          <th>Student</th>
+          <th>Course</th>
+          <th>Prev Exam</th>
+          <th>Internal</th>
+          <th>Assignment</th>
+          <th>Attendance %</th>
+          <th>Predicted Score</th>
+          <th>Risk Level</th>
+          <th>Flagged</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in predictions %}
+        <tr>
+          <td>{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>{{ p.student.roll_number }} - {{ p.student.user.full_name }}</td>
+          <td>{{ p.course.code }}</td>
+          <td>{{ p.previous_exam_marks }}</td>
+          <td>{{ p.internal_marks }}</td>
+          <td>{{ p.assignment_score }}</td>
+          <td>{{ p.attendance_percentage }}%</td>
+          <td class="fw-bold">{{ p.predicted_score }}</td>
+          <td>
+            <span class="badge {% if p.risk_level == 'High' %}bg-danger{% elif p.risk_level == 'Medium' %}bg-warning text-dark{% else %}bg-success{% endif %}">
+              {{ p.risk_level }}
+            </span>
+          </td>
+          <td>
+            {% if p.flagged_for_review %}
+              <span class="badge bg-outline-danger text-danger border border-danger">Faculty Review</span>
+            {% else %}
+              <span class="text-muted small">No</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="10" class="text-center text-muted py-4">No predictions recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
